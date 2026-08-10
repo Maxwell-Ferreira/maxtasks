@@ -22,9 +22,18 @@ export class NotificationsService {
     private readonly configService: ConfigService,
   ) {
     webpush.setVapidDetails(
-      this.configService.get<string>('VAPID_SUBJECT', 'mailto:your-email@example.com'),
-      this.configService.get<string>('VAPID_PUBLIC_KEY', 'BB9W1rG95tWbFz0V75q6lH3_eK1G_3tJ4Pz8_P4nF2K5M7W0wH0Y6kM1Y8pX1G9sM8wH8Z8Y8P8N7W9uC1F9Q9k'),
-      this.configService.get<string>('VAPID_PRIVATE_KEY', '4c7e6d092d6e40d8928e1d7a9b1c5f8a0e2d3c4b5a6978879605142312019283'),
+      this.configService.get<string>(
+        'VAPID_SUBJECT',
+        'mailto:your-email@example.com',
+      ),
+      this.configService.get<string>(
+        'VAPID_PUBLIC_KEY',
+        'BB9W1rG95tWbFz0V75q6lH3_eK1G_3tJ4Pz8_P4nF2K5M7W0wH0Y6kM1Y8pX1G9sM8wH8Z8Y8P8N7W9uC1F9Q9k',
+      ),
+      this.configService.get<string>(
+        'VAPID_PRIVATE_KEY',
+        '4c7e6d092d6e40d8928e1d7a9b1c5f8a0e2d3c4b5a6978879605142312019283',
+      ),
     );
   }
 
