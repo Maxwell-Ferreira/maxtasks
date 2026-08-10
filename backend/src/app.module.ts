@@ -16,7 +16,7 @@ import { join } from 'path';
   imports: [
     ServeStaticModule.forRoot({
       rootPath: join(__dirname, '..', 'public'),
-      exclude: ['/api*'],
+      exclude: ['/api', '/api/{*path}'],
     }),
     ConfigModule.forRoot({ isGlobal: true }),
     DatabaseModule,
