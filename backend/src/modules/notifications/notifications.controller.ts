@@ -1,4 +1,12 @@
-import { Controller } from '@nestjs/common';
+import { Controller, Get } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 
-@Controller('notifications')
-export class NotificationsController {}
+@Controller('vapid-public-key')
+export class NotificationsController {
+  constructor(private configService: ConfigService) {}
+
+  @Get()
+  getVapidPublicKey() {
+    return this.configService.get<string>('VAPID_PUBLIC_KEY');
+  }
+}

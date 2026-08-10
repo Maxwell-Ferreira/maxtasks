@@ -224,9 +224,9 @@ export default function App() {
   const handleSaveSettings = async () => {
     try {
       await fetch(`${API_URL}/settings`, {
-        method: "POST",
+        method: "PUT",
         body: JSON.stringify({
-          notification_offset: notificationOffset.toString(),
+          offset: notificationOffset.toString(),
         }),
         headers: { "Content-Type": "application/json" },
       });
@@ -248,7 +248,7 @@ export default function App() {
 
   const handleSubscribe = async (silent = false) => {
     try {
-      const response = await fetch(`${API_URL}/vapidPublicKey`);
+      const response = await fetch(`${API_URL}/vapid-public-key`);
       const vapidPublicKey = (await response.text()).trim();
 
       const padding = "=".repeat((4 - (vapidPublicKey.length % 4)) % 4);
