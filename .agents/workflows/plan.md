@@ -30,7 +30,7 @@ Use the `project-planner` agent with this context:
 CONTEXT:
 - User Request: $ARGUMENTS
 - Mode: PLANNING ONLY (no code)
-- Output: {task-slug}.md in project root (dynamic naming)
+- Output: {task-slug}.md in `docs/plans` directory (dynamic naming)
 
 NAMING RULES:
 1. Extract 2-3 key words from request
@@ -52,7 +52,7 @@ RULES:
 
 | Deliverable | Location |
 |-------------|----------|
-| Project Plan | `{task-slug}.md` in project root |
+| Project Plan | `{task-slug}.md` in `docs/plans` |
 | Task Breakdown | Inside plan file |
 | Agent Assignments | Inside plan file |
 | Verification Checklist | Phase X in plan file |
@@ -63,7 +63,7 @@ RULES:
 
 Tell user:
 ```
-[OK] Plan created: {slug}.md in project root
+[OK] Plan created: docs/plans/{slug}.md
 
 Next steps:
 - Review the plan

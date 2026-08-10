@@ -31,3 +31,12 @@ When user's prompt is NOT in English:
 - **Infra/Safety**: 5-Phase Deployment. Verify secrets security.
 
 ---
+
+## 📝 Feature Documentation (Global Mandatory)
+
+**ALL new feature implementations MUST follow `@[skills/feature-documentation]` rules.**
+
+- **Before Coding**: You MUST create (or read) a `.md` documentation file in the `/docs` folder describing the feature.
+- **Rule**: Code MUST NOT be written without a corresponding `/docs/<feature-name>.md` file existing first.
+
+---
