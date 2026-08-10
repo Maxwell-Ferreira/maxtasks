@@ -42,8 +42,9 @@ RULES:
 1. Follow project-planner.md Phase -1 (Context Check)
 2. Follow project-planner.md Phase 0 (Socratic Gate)
 3. Create {slug}.md with task breakdown
-4. DO NOT write any code files
-5. REPORT the exact file name created
+4. IMPORTANT: ALWAYS create an Artifact file named `implementation_plan.md` with `RequestFeedback: true` containing the exact same plan. This ensures the IDE displays the interactive visual UI for the user to approve.
+5. DO NOT write any code files
+6. REPORT the exact file name created
 ```
 
 ---
