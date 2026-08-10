@@ -4,8 +4,22 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { DatabaseModule } from './modules/config/database.module';
 
+import { ScheduleModule } from '@nestjs/schedule';
+import { SettingsModule } from './modules/settings/settings.module';
+import { SubscriptionsModule } from './modules/subscriptions/subscriptions.module';
+import { TasksModule } from './modules/tasks/tasks.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
+
 @Module({
-  imports: [ConfigModule.forRoot({ isGlobal: true }), DatabaseModule],
+  imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    DatabaseModule,
+    ScheduleModule.forRoot(),
+    SettingsModule,
+    SubscriptionsModule,
+    TasksModule,
+    NotificationsModule,
+  ],
   controllers: [AppController],
   providers: [AppService],
 })
