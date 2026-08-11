@@ -1,4 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
+import { toast } from "sonner";
+import { api } from "../services/api";
 
 export interface Task {
   id: string;
@@ -9,8 +11,6 @@ export interface Task {
   completedAt?: string | null;
 }
 
-const API_URL = import.meta.env.VITE_API_URL || "/api";
-
 export function useTasks(currentDateStr: string) {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -18,12 +18,12 @@ export function useTasks(currentDateStr: string) {
   const fetchTasks = useCallback(async () => {
     setIsLoaded(false);
     try {
-      const res = await fetch(`${API_URL}/tasks?date=${currentDateStr}`);
-      const data = await res.json();
-      setTasks(data);
+      const res = await api.get(`/tasks?date=${currentDateStr}`);
+      setTasks(res.data);
       setIsLoaded(true);
     } catch (err) {
       console.error("Failed to fetch tasks", err);
+      toast.error("Erro ao carregar tarefas");
       setIsLoaded(true);
     }
   }, [currentDateStr]);
@@ -48,15 +48,12 @@ export function useTasks(currentDateStr: string) {
     };
 
     try {
-      await fetch(`${API_URL}/tasks`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(newTask),
-      });
-      // We refetch to ensure everything is sorted nicely or wait for it
+      await api.post("/tasks", newTask);
+      toast.success("Tarefa criada!");
       fetchTasks();
     } catch (err) {
       console.error("Failed to save task", err);
+      toast.error("Erro ao criar tarefa");
     }
   };
 
@@ -73,16 +70,13 @@ export function useTasks(currentDateStr: string) {
     );
 
     try {
-      await fetch(`${API_URL}/tasks/${id}/toggle`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          date: currentDateStr,
-          completed: newCompletedState,
-        }),
+      await api.put(`/tasks/${id}/toggle`, {
+        date: currentDateStr,
+        completed: newCompletedState,
       });
     } catch (err) {
       console.error("Failed to toggle task", err);
+      toast.error("Erro ao atualizar tarefa");
       fetchTasks();
     }
   };
@@ -90,9 +84,11 @@ export function useTasks(currentDateStr: string) {
   const removeTask = async (id: string) => {
     setTasks((prev) => prev.filter((t) => t.id !== id));
     try {
-      await fetch(`${API_URL}/tasks/${id}`, { method: "DELETE" });
+      await api.delete(`/tasks/${id}`);
+      toast.success("Tarefa removida");
     } catch (err) {
       console.error("Failed to remove task", err);
+      toast.error("Erro ao remover tarefa");
       fetchTasks();
     }
   };
