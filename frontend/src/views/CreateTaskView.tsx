@@ -1,9 +1,9 @@
 import { useState, useEffect, useCallback } from "react";
-import { useTasks } from "../hooks/useTasks";
 import type { Task } from "../hooks/useTasks";
 import { getTodayString } from "../utils/dateUtils";
 import { TrashIcon } from "../components/icons";
 import { api } from "../services/api";
+import { toast } from "sonner";
 
 function CreateTaskForm({ type }: { type: "daily" | "scheduled" }) {
   const [title, setTitle] = useState("");
@@ -11,9 +11,7 @@ function CreateTaskForm({ type }: { type: "daily" | "scheduled" }) {
   const [date, setDate] = useState(getTodayString());
   const [allTasks, setAllTasks] = useState<Task[]>([]);
   
-  // We just need addTask and removeTask, we don't need the date specifically for fetch all,
-  // Actually the old fetchAll was getting /tasks which returned everything, then filtering.
-  const { addTask, removeTask } = useTasks(getTodayString());
+  // Removed useTasks coupling
 
   const fetchAll = useCallback(() => {
     api
@@ -32,8 +30,21 @@ function CreateTaskForm({ type }: { type: "daily" | "scheduled" }) {
     e.preventDefault();
     if (!title) return;
 
-    await addTask(title, type, time, type === "scheduled" ? date : undefined);
-    fetchAll(); // Atualiza a lista após adicionar
+    try {
+      const newTask = {
+        id: crypto.randomUUID(),
+        title,
+        type,
+        time: time || null,
+        targetDate: type === "scheduled" ? date : null,
+        completedAt: null,
+      };
+      await api.post("/tasks", newTask);
+      toast.success("Tarefa criada!");
+      fetchAll();
+    } catch (err) {
+      toast.error("Erro ao criar tarefa");
+    }
 
     // Reset form
     setTitle("");
@@ -44,8 +55,13 @@ function CreateTaskForm({ type }: { type: "daily" | "scheduled" }) {
   };
 
   const handleRemove = async (id: string) => {
-    await removeTask(id);
-    fetchAll(); // Atualiza a lista após remover
+    try {
+      await api.delete(`/tasks/${id}`);
+      toast.success("Tarefa removida");
+      fetchAll();
+    } catch (err) {
+      toast.error("Erro ao remover tarefa");
+    }
   };
 
   return (
