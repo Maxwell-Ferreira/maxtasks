@@ -13,18 +13,18 @@ export class TasksService {
     private readonly completionsRepository: Repository<TaskCompletion>,
   ) {}
 
-  async findAll(dateStr?: string): Promise<any[]> {
+  async findAll(userId: string, dateStr?: string): Promise<any[]> {
     if (!dateStr) {
-      return this.tasksRepository.find();
+      return this.tasksRepository.find({ where: { userId } });
     }
 
     const tasks = await this.tasksRepository
       .createQueryBuilder('task')
-      .where('task.type = :dailyType', { dailyType: 'daily' })
-      .orWhere('task.type = :scheduledType AND task.targetDate = :dateStr', {
-        scheduledType: 'scheduled',
-        dateStr,
-      })
+      .where('task.userId = :userId', { userId })
+      .andWhere(
+        '(task.type = :dailyType OR (task.type = :scheduledType AND task.targetDate = :dateStr))',
+        { dailyType: 'daily', scheduledType: 'scheduled', dateStr },
+      )
       .getMany();
 
     const completions = await this.completionsRepository.find({
@@ -39,9 +39,13 @@ export class TasksService {
     }));
   }
 
-  async create(taskDto: Partial<Task>): Promise<{ message: string }> {
+  async create(
+    userId: string,
+    taskDto: Partial<Task>,
+  ): Promise<{ message: string }> {
     const task = this.tasksRepository.create({
       id: taskDto.id,
+      userId,
       title: taskDto.title,
       type: taskDto.type,
       time: taskDto.time || null,
@@ -52,12 +56,18 @@ export class TasksService {
   }
 
   async toggleCompletion(
+    userId: string,
     id: string,
     date: string,
     completed: boolean,
   ): Promise<{ message: string }> {
     if (!date) {
       throw new BadRequestException('Missing date');
+    }
+
+    const task = await this.tasksRepository.findOne({ where: { id, userId } });
+    if (!task) {
+      throw new BadRequestException('Task not found');
     }
 
     if (completed) {
@@ -78,7 +88,11 @@ export class TasksService {
     }
   }
 
-  async remove(id: string): Promise<{ message: string }> {
+  async remove(userId: string, id: string): Promise<{ message: string }> {
+    const task = await this.tasksRepository.findOne({ where: { id, userId } });
+    if (!task) {
+      throw new BadRequestException('Task not found');
+    }
     await this.completionsRepository.delete({ task_id: id });
     await this.tasksRepository.delete(id);
     return { message: 'Task deleted' };

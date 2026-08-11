@@ -5,8 +5,10 @@ import { CalendarIcon } from "../components/icons";
 import { DateCarousel } from "../components/tasks/DateCarousel";
 import type { DateCarouselHandle } from "../components/tasks/DateCarousel";
 import { TaskItem } from "../components/tasks/TaskItem";
+import { useAuth } from "../contexts/AuthContext";
 
 export function HomeView() {
+  const { logout } = useAuth();
   const [selectedDate, setSelectedDate] = useState(getTodayString());
   const { tasks, isLoaded, toggleTask, removeTask } = useTasks(selectedDate);
   const [isTodayVisible, setIsTodayVisible] = useState(true);
@@ -64,17 +66,25 @@ export function HomeView() {
           <h1 className="text-lg font-bold text-white tracking-tight">
             Meu dia
           </h1>
-          {!isTodayVisible && (
+          <div className="flex items-center gap-2">
+            {!isTodayVisible && (
+              <button
+                onClick={() => {
+                  setSelectedDate(todayStr);
+                  carouselRef.current?.scrollToToday();
+                }}
+                className="text-sm font-semibold bg-indigo-500/20 text-indigo-400 px-3 py-1 rounded-full active:scale-95 transition-transform"
+              >
+                Hoje
+              </button>
+            )}
             <button
-              onClick={() => {
-                setSelectedDate(todayStr);
-                carouselRef.current?.scrollToToday();
-              }}
-              className="text-sm font-semibold bg-indigo-500/20 text-indigo-400 px-3 py-1 rounded-full active:scale-95 transition-transform"
+              onClick={logout}
+              className="text-sm font-semibold bg-gray-800 text-gray-400 hover:text-white px-3 py-1 rounded-full active:scale-95 transition-all"
             >
-              Hoje
+              Sair
             </button>
-          )}
+          </div>
         </div>
 
         <DateCarousel

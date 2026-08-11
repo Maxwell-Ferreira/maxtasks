@@ -10,8 +10,8 @@ export class SettingsService {
     private readonly settingsRepository: Repository<Setting>,
   ) {}
 
-  async findAll(): Promise<Record<string, string>> {
-    const settings = await this.settingsRepository.find();
+  async findAll(userId: string): Promise<Record<string, string>> {
+    const settings = await this.settingsRepository.find({ where: { userId } });
     return settings.reduce(
       (acc, row) => {
         acc[row.key] = row.value;
@@ -21,14 +21,17 @@ export class SettingsService {
     );
   }
 
-  async updateOffset(offset: number | string): Promise<{ message: string }> {
+  async updateOffset(
+    userId: string,
+    offset: number | string,
+  ): Promise<{ message: string }> {
     if (offset === undefined || offset === null) {
       throw new BadRequestException('Missing offset');
     }
 
     // Using upsert or save since we want to make sure the key exists
     const setting = await this.settingsRepository.findOne({
-      where: { key: 'notification_offset' },
+      where: { key: 'notification_offset', userId },
     });
     if (setting) {
       setting.value = String(offset);
@@ -37,6 +40,7 @@ export class SettingsService {
       const newSetting = this.settingsRepository.create({
         key: 'notification_offset',
         value: String(offset),
+        userId,
       });
       await this.settingsRepository.save(newSetting);
     }

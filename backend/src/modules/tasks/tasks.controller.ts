@@ -2,40 +2,54 @@ import {
   Controller,
   Get,
   Post,
-  Put,
   Delete,
+  Patch,
   Body,
   Param,
   Query,
+  UseGuards,
 } from '@nestjs/common';
 import { TasksService } from './tasks.service';
 import { Task } from './entities/task.entity';
+import { JwtAuthGuard } from '../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../auth/decorators/current-user.decorator';
 
+@UseGuards(JwtAuthGuard)
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly tasksService: TasksService) {}
 
   @Get()
-  async getTasks(@Query('date') dateStr: string) {
-    return this.tasksService.findAll(dateStr);
+  async getTasks(
+    @CurrentUser() user: { id: string },
+    @Query('date') date?: string,
+  ) {
+    return this.tasksService.findAll(user.id, date);
   }
 
   @Post()
-  async createTask(@Body() taskDto: Partial<Task>) {
-    return this.tasksService.create(taskDto);
+  async createTask(
+    @CurrentUser() user: { id: string },
+    @Body() taskDto: Partial<Task>,
+  ) {
+    return this.tasksService.create(user.id, taskDto);
   }
 
-  @Put(':id/toggle')
+  @Patch(':id/toggle')
   async toggleTask(
+    @CurrentUser() user: { id: string },
     @Param('id') id: string,
     @Body('date') date: string,
     @Body('completed') completed: boolean,
   ) {
-    return this.tasksService.toggleCompletion(id, date, completed);
+    return this.tasksService.toggleCompletion(user.id, id, date, completed);
   }
 
   @Delete(':id')
-  async deleteTask(@Param('id') id: string) {
-    return this.tasksService.remove(id);
+  async deleteTask(
+    @CurrentUser() user: { id: string },
+    @Param('id') id: string,
+  ) {
+    return this.tasksService.remove(user.id, id);
   }
 }
