@@ -1,14 +1,17 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTasks } from "../hooks/useTasks";
 import { getTodayString } from "../utils/dateUtils";
 import { CalendarIcon } from "../components/icons";
 import { DateCarousel } from "../components/tasks/DateCarousel";
+import type { DateCarouselHandle } from "../components/tasks/DateCarousel";
 import { TaskItem } from "../components/tasks/TaskItem";
 
 export function HomeView() {
   const [selectedDate, setSelectedDate] = useState(getTodayString());
   const { tasks, isLoaded, toggleTask, removeTask } = useTasks(selectedDate);
   const [isTodayVisible, setIsTodayVisible] = useState(true);
+  
+  const carouselRef = useRef<DateCarouselHandle>(null);
 
   const todayStr = getTodayString();
 
@@ -63,7 +66,10 @@ export function HomeView() {
           </h1>
           {!isTodayVisible && (
             <button
-              onClick={() => setSelectedDate(todayStr)}
+              onClick={() => {
+                setSelectedDate(todayStr);
+                carouselRef.current?.scrollToToday();
+              }}
               className="text-sm font-semibold bg-indigo-500/20 text-indigo-400 px-3 py-1 rounded-full active:scale-95 transition-transform"
             >
               Hoje
@@ -72,6 +78,7 @@ export function HomeView() {
         </div>
 
         <DateCarousel
+          ref={carouselRef}
           selectedDate={selectedDate}
           onSelectDate={setSelectedDate}
           onVisibilityChange={setIsTodayVisible}
